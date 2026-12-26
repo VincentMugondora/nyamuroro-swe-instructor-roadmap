@@ -1,0 +1,185 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { tracks } from '../../data/roadmap';
+import type { Track } from '../../data/types';
+
+export function getStaticPaths() {
+  return tracks.map((track) => ({
+    params: { slug: track.slug },
+    props: { track },
+  }));
+}
+
+interface Props {
+  track: Track;
+}
+
+const { track } = Astro.props;
+const totalTopics = track.stages.reduce((sum, st) => sum + st.topics.length, 0);
+---
+
+<Layout title={`Phase ${track.phaseCode}: ${track.title}`} description={track.tagline} activePath={`/tracks/${track.slug}`}>
+  <section class="phase-hero" style={`--accent: ${track.accent};`}>
+    <div>
+      <span class="kicker" style={`color: ${track.accent};`}>
+        Phase {track.phaseCode} · {track.badge} · {track.totalDuration}
+      </span>
+      <h1>{track.title}</h1>
+      <p class="hero-lead" style="margin-bottom: 0.75rem;">{track.overview}</p>
+
+      <div class="role-pills" aria-label="Instructor mastery outcomes">
+        {track.focusOutcomes.map((outcome) => (
+          <span class="pill">{outcome}</span>
+        ))}
+      </div>
+
+      <div class="progress-panel">
+        <div style="flex: 1; min-width: 220px;">
+          <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.76rem; margin-bottom: 0.35rem;">
+            <span>INSTRUCTOR PREP</span>
+            <strong id="track-progress-text">0 / {totalTopics} (0%)</strong>
+          </div>
+          <div class="progress-bar-wrap" style={`--card-accent: ${track.accent};`}>
+            <div class="progress-bar-fill" id="track-progress-fill"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline" id="reset-track-btn">Reset phase</button>
+      </div>
+    </div>
+
+    <figure class="hero-photo-frame" style="margin: 0;">
+      <img src={track.image} alt={track.imageCaption} />
+      <figcaption class="photo-caption">
+        <span>{track.imageCaption}</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="stage-list" style={`--track-accent: ${track.accent};`}>
+    {track.stages.map((stage) => (
+      <article class="stage-card" id={stage.id}>
+        <div class="stage-top">
+          <div>
+            <span class="stage-level">{stage.level}</span>
+            <h2>{stage.title}</h2>
+          </div>
+          <span class="stage-duration">{stage.duration}</span>
+        </div>
+
+        <p class="stage-goal">{stage.goal}</p>
+
+        <h3 class="sub-heading">What you must master before teaching this stage</h3>
+        <ul class="topic-checklist">
+          {stage.topics.map((topic, idx) => {
+            const topicKey = `${track.slug}:${stage.id}:${idx}`;
+            return (
+              <li>
+                <label class="topic-item" data-topic-label={topicKey}>
+                  <input type="checkbox" data-topic-key={topicKey} />
+                  <span>{topic}</span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div class="course-section">
+          <h3 class="sub-heading">Verified Coursera syllabus for this stage</h3>
+          <div class="course-grid">
+            {stage.courseraCourses.map((course) => (
+              <a
+                href={course.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="course-card"
+              >
+                <span class="course-provider">{course.provider} · {course.level}</span>
+                <span class="course-title">{course.title}</span>
+                <p class="course-why">{course.whyTakeIt}</p>
+                <span class="course-cta">Open on Coursera -&gt;</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div class="stage-boxes">
+          <div class="info-box">
+            <h3>Before-class readiness self-check</h3>
+            <p>{stage.readinessCheck}</p>
+          </div>
+          <div class="info-box instructor">
+            <h3>Teaching note</h3>
+            <p>{stage.instructorNotes}</p>
+          </div>
+        </div>
+
+        <div class="qa-section">
+          <h3 class="sub-heading">Tough questions students will ask &amp; crisp answers</h3>
+          {stage.commonQuestions.map((qa) => (
+            <details class="qa-item">
+              <summary>{qa.question}</summary>
+              <p>{qa.answer}</p>
+            </details>
+          ))}
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <script define:vars={{ trackSlug: track.slug, totalTopics }}>
+    const STORAGE_KEY = 'nyamuroro-swe-instructor-v2';
+
+    function loadProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveProgress(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function syncUI() {
+      const saved = loadProgress();
+      let done = 0;
+
+      document.querySelectorAll('input[data-topic-key]').forEach((checkbox) => {
+        const key = checkbox.getAttribute('data-topic-key');
+        const isDone = Boolean(saved[key]);
+        checkbox.checked = isDone;
+        const label = document.querySelector(`[data-topic-label="${key}"]`);
+        if (label) label.classList.toggle('done', isDone);
+        if (isDone) done += 1;
+      });
+
+      const pct = totalTopics > 0 ? Math.round((done / totalTopics) * 100) : 0;
+      const textEl = document.getElementById('track-progress-text');
+      const fillEl = document.getElementById('track-progress-fill');
+      if (textEl) textEl.textContent = `${done} / ${totalTopics} (${pct}%)`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+    }
+
+    document.querySelectorAll('input[data-topic-key]').forEach((checkbox) => {
+      checkbox.addEventListener('change', (e) => {
+        const key = e.target.getAttribute('data-topic-key');
+        const saved = loadProgress();
+        saved[key] = e.target.checked;
+        saveProgress(saved);
+        syncUI();
+      });
+    });
+
+    document.getElementById('reset-track-btn')?.addEventListener('click', () => {
+      const saved = loadProgress();
+      Object.keys(saved).forEach((k) => {
+        if (k.startsWith(`${trackSlug}:`)) delete saved[k];
+      });
+      saveProgress(saved);
+      syncUI();
+    });
+
+    syncUI();
+  </script>
+</Layout>
