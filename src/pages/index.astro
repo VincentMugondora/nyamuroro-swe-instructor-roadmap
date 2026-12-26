@@ -1,0 +1,235 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { tracks, instructorPlaybook, getTotalTopicsCount, getTotalCoursesCount } from '../data/roadmap';
+
+const totalStages = tracks.reduce((sum, t) => sum + t.stages.length, 0);
+const totalTopics = getTotalTopicsCount();
+const totalCourses = getTotalCoursesCount();
+const totalQAs = tracks.reduce(
+  (sum, t) => sum + t.stages.reduce((s, st) => s + st.commonQuestions.length, 0),
+  0
+);
+
+const searchIndex = [
+  ...tracks.flatMap((track) =>
+    track.stages.flatMap((stage) => [
+      {
+        type: `Phase ${track.phaseCode} / ${stage.level}`,
+        title: stage.title,
+        text: `${stage.goal} ${stage.topics.join(' ')} ${stage.courseraCourses.map((c) => c.title).join(' ')} ${stage.readinessCheck}`,
+        href: `/tracks/${track.slug}#${stage.id}`,
+      },
+      ...stage.commonQuestions.map((qa) => ({
+        type: `Student Q&A / Phase ${track.phaseCode}`,
+        title: qa.question,
+        text: qa.answer,
+        href: `/tracks/${track.slug}#${stage.id}`,
+      })),
+    ])
+  ),
+  ...instructorPlaybook.map((pillar) => ({
+    type: 'Classroom Playbook',
+    title: pillar.title,
+    text: `${pillar.summary} ${pillar.whatToLearn.join(' ')} ${pillar.quickScript}`,
+    href: `/instructor-playbook#${pillar.id}`,
+  })),
+];
+---
+
+<Layout title="Index" activePath="/">
+  <section class="editorial-hero">
+    <div>
+      <span class="kicker">Instructor Preparation Monograph · Python First</span>
+      <h1>Master Python, systems, and AI before you walk into class.</h1>
+      <p class="hero-lead">
+        Built exclusively for the Senior Software Engineering Instructor at Nyamuroro AI and
+        Innovation Hub. Follow this verified Coursera sequence from Python fundamentals to backends,
+        algorithms, and production LLMs so you can answer any question with clarity.
+      </p>
+      <a href="/tracks/python-mastery" class="btn btn-outline">Start Phase 01: Python Mastery -&gt;</a>
+
+      <div class="metrics-strip">
+        <div class="metric-cell">
+          <span class="metric-label">Phases</span>
+          <span class="metric-value">0{tracks.length}</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Coursera Picks</span>
+          <span class="metric-value">{totalCourses}</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Mastery Checks</span>
+          <span class="metric-value">{totalTopics}</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Prep Progress</span>
+          <span class="metric-value" id="overall-progress">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <figure class="hero-photo-frame" style="margin: 0;">
+      <img
+        src="/images/hero-hub.jpg"
+        alt="Sunlit rural African software engineering and AI innovation hub with laptops and timber architecture"
+      />
+      <figcaption class="photo-caption">
+        <span>Nyamuroro Innovation Hub</span>
+        <span>Gokwe North · 2027 Prep</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="search-panel" aria-label="Search instructor roadmap">
+    <div class="search-top">
+      <label for="roadmap-search" class="search-label">
+        Search concepts, Coursera courses, or tough student Q&amp;As ({totalQAs} indexed)
+      </label>
+      <span class="search-hint">Press / to focus</span>
+    </div>
+    <input
+      id="roadmap-search"
+      class="search-input"
+      type="search"
+      placeholder="Search: mutability, virtual environment, SQL, Big-O, RAG, DeepLearning.AI, Git..."
+      autocomplete="off"
+    />
+    <div id="search-results" class="search-results" aria-live="polite"></div>
+  </section>
+
+  <div class="section-header">
+    <h2>Four-Phase Instructor Sequence</h2>
+    <span>{totalStages} Stages · Python Priority</span>
+  </div>
+
+  <section class="track-grid">
+    {tracks.map((track) => {
+      const topicCount = track.stages.reduce((s, st) => s + st.topics.length, 0);
+      const courseCount = track.stages.reduce((s, st) => s + st.courseraCourses.length, 0);
+      return (
+        <a
+          href={`/tracks/${track.slug}`}
+          class="track-card"
+          style={`--card-accent: ${track.accent};`}
+          data-track-card={track.slug}
+          data-total-topics={topicCount}
+        >
+          <div class="track-card-media">
+            <img src={track.image} alt={track.imageCaption} loading="lazy" />
+            <span class="phase-number-tag">PHASE {track.phaseCode}</span>
+          </div>
+          <div class="track-card-body">
+            <div class="track-eyebrow-row">
+              <span class="track-badge">{track.badge}</span>
+              <span class="track-duration">{track.totalDuration}</span>
+            </div>
+            <h3>{track.title}</h3>
+            <p>{track.tagline}</p>
+            <div class="progress-bar-wrap" aria-hidden="true">
+              <div class="progress-bar-fill" data-track-fill={track.slug}></div>
+            </div>
+            <div class="track-meta">
+              <span>{track.stages.length} stages · {courseCount} Coursera picks</span>
+              <span data-track-pct={track.slug}>0% done</span>
+            </div>
+          </div>
+        </a>
+      );
+    })}
+  </section>
+
+  <section class="playbook-spread">
+    <div class="playbook-spread-copy">
+      <span class="kicker">Beyond Technical Depth</span>
+      <h2>The Software Engineering Classroom Playbook</h2>
+      <p>
+        Five field-tested habits for leading the Gokwe lab: live debugging without taking the
+        student's keyboard, strict PR reviews, anti-copy-paste AI discipline, mock remote
+        interviews, and offline-first operations when Starlink dips.
+      </p>
+      <a href="/instructor-playbook" class="btn btn-paper" style="margin-top: 0.5rem;">
+        Open Playbook -&gt;
+      </a>
+    </div>
+    <div class="playbook-spread-media">
+      <img
+        src="/images/phase-teaching.jpg"
+        alt="Senior software engineer mentoring developers at a whiteboard"
+        loading="lazy"
+      />
+    </div>
+  </section>
+
+  <script define:vars={{ searchIndex, totalTopics }}>
+    const STORAGE_KEY = 'nyamuroro-swe-instructor-v2';
+
+    function loadProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function renderProgress() {
+      const saved = loadProgress();
+      const doneKeys = Object.keys(saved).filter((k) => saved[k]);
+      const overallPct = totalTopics > 0 ? Math.round((doneKeys.length / totalTopics) * 100) : 0;
+      const overallEl = document.getElementById('overall-progress');
+      if (overallEl) overallEl.textContent = `${overallPct}%`;
+
+      document.querySelectorAll('[data-track-card]').forEach((card) => {
+        const slug = card.getAttribute('data-track-card');
+        const total = Number(card.getAttribute('data-total-topics') || 0);
+        const done = doneKeys.filter((k) => k.startsWith(`${slug}:`)).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        const fill = document.querySelector(`[data-track-fill="${slug}"]`);
+        const label = document.querySelector(`[data-track-pct="${slug}"]`);
+        if (fill) fill.style.width = `${pct}%`;
+        if (label) label.textContent = `${pct}% done`;
+      });
+    }
+
+    const input = document.getElementById('roadmap-search');
+    const resultsEl = document.getElementById('search-results');
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== input) {
+        e.preventDefault();
+        input?.focus();
+      }
+    });
+
+    function runSearch(query) {
+      if (!resultsEl) return;
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        resultsEl.innerHTML = '';
+        return;
+      }
+      const matches = searchIndex
+        .filter((item) => item.title.toLowerCase().includes(q) || item.text.toLowerCase().includes(q))
+        .slice(0, 8);
+
+      if (matches.length === 0) {
+        resultsEl.innerHTML = '<p class="search-result-snippet">No matching concepts, courses, or Q&As found.</p>';
+        return;
+      }
+
+      resultsEl.innerHTML = matches
+        .map(
+          (item) => `
+          <a class="search-result-item" href="${item.href}">
+            <div class="search-result-meta">${item.type}</div>
+            <div class="search-result-title">${item.title}</div>
+            <p class="search-result-snippet">${item.text.slice(0, 150)}...</p>
+          </a>
+        `
+        )
+        .join('');
+    }
+
+    input?.addEventListener('input', (e) => runSearch(e.target.value));
+    renderProgress();
+  </script>
+</Layout>
