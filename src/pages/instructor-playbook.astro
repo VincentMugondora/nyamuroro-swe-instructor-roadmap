@@ -1,0 +1,72 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { instructorPlaybook } from '../data/roadmap';
+---
+
+<Layout
+  title="Classroom Playbook"
+  description="Practical software engineering classroom habits for the Senior SWE Instructor at the Nyamuroro AI, Digital and Innovation Hub."
+  activePath="/instructor-playbook"
+>
+  <section class="phase-hero">
+    <div>
+      <span class="kicker">Senior Software Engineering Instructor Guide</span>
+      <h1>How to teach, debug live, and coach remote-ready engineers in Gokwe.</h1>
+      <p class="hero-lead">
+        Coursera courses give you technical depth. This playbook covers the classroom execution
+        habits that turn a strong Python and AI engineer into an instructor who can unblock any
+        beginner and coach graduates into remote international roles.
+      </p>
+      <a href="/tracks/python-mastery" class="btn btn-outline">Go to Phase 01: Python -&gt;</a>
+    </div>
+
+    <figure class="hero-photo-frame" style="margin: 0;">
+      <img
+        src="/images/phase-teaching.jpg"
+        alt="Senior software engineer explaining system architecture at a whiteboard"
+      />
+      <figcaption class="photo-caption">
+        <span>Classroom Craft</span>
+        <span>5 Core Habits</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="playbook-grid">
+    {instructorPlaybook.map((pillar, idx) => (
+      <article class="pillar-card" id={pillar.id}>
+        <div class="pillar-header">
+          <span class="pillar-index">0{idx + 1}</span>
+          <h2>{pillar.title}</h2>
+        </div>
+        <p style="margin: 0 0 0.5rem;">{pillar.summary}</p>
+        <p style="color: var(--ink-secondary); font-size: 0.94rem; margin: 0;">
+          <strong>Why it matters in Gokwe:</strong> {pillar.whyItMatters}
+        </p>
+
+        <div class="pillar-cols">
+          <div class="info-box">
+            <h3>What to learn yourself</h3>
+            <ul>
+              {pillar.whatToLearn.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="info-box">
+            <h3>Weekly lab habits</h3>
+            <ul>
+              {pillar.classroomHabits.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <blockquote class="script-quote">
+          <strong>In-class script:</strong> {pillar.quickScript}
+        </blockquote>
+      </article>
+    ))}
+  </section>
+</Layout>
