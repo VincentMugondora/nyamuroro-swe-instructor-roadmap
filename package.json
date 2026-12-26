@@ -1,0 +1,15 @@
+{
+  "name": "nyamuroro-remote-roadmap",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Zero-to-remote-ready learning roadmap and instructor playbook for the Nyamuroro AI, Digital and Innovation Hub (Gokwe North, Zimbabwe).",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.7.0"
+  }
+}
